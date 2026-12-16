@@ -30,7 +30,7 @@ export function AssessmentCard({ id, title, subject, questions, answers, graded 
   }
 
   return (
-    <Card>
+    <Card className="h-full transition-shadow hover:shadow-md">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription className="flex flex-wrap gap-2">
@@ -66,7 +66,7 @@ export function AssessmentCard({ id, title, subject, questions, answers, graded 
       </CardContent>
       <CardFooter>
         <Button asChild variant={percent === 100 ? "outline" : "default"}>
-          <Link href={`/faculty/dashboard/${id}`}>
+          <Link href={`/faculty/dashboard/${id}`} transitionTypes={["nav-forward"]}>
             {answers === 0 ? "View test" : percent === 100 ? "Review marks" : "Continue marking"}
             <ArrowRightIcon data-icon="inline-end" />
           </Link>

@@ -1,5 +1,10 @@
 import { Home } from "@/components/site/home";
+import { PageTransition } from "@/components/site/page-transition";
 
 export default function Page() {
-  return <Home />;
+  return (
+    <PageTransition>
+      <Home />
+    </PageTransition>
+  );
 }

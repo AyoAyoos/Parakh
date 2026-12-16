@@ -232,3 +232,41 @@
   body { @apply min-h-dvh bg-muted/40 antialiased; }
   :lang(hi), :lang(mr) { line-height: 1.7; }
 }
+
+/* ---------- Page transitions (React <ViewTransition>, see components/site/page-transition.tsx) ---------- */
+::view-transition { pointer-events: none; }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+::view-transition-old(.nav-forward) { --slide-offset: -60px; animation: 150ms ease-in both vt-fade reverse, 400ms ease-in-out both vt-slide reverse; }
+::view-transition-new(.nav-forward) { --slide-offset: 60px; animation: 210ms ease-out 150ms both vt-fade, 400ms ease-in-out both vt-slide; }
+::view-transition-old(.nav-back) { --slide-offset: 60px; animation: 150ms ease-in both vt-fade reverse, 400ms ease-in-out both vt-slide reverse; }
+::view-transition-new(.nav-back) { --slide-offset: -60px; animation: 210ms ease-out 150ms both vt-fade, 400ms ease-in-out both vt-slide; }
+::view-transition-old(.page-fade) { animation: 150ms ease-in both vt-fade reverse; }
+::view-transition-new(.page-fade) { --rise: 12px; animation: 260ms ease-out 120ms both vt-fade, 360ms ease-out both vt-rise; }
+::view-transition-old(.swap) { animation: 120ms ease-in both vt-fade reverse; }
+::view-transition-new(.swap) { animation: 200ms ease-out 100ms both vt-fade; }
+
+@keyframes vt-fade { from { filter: blur(3px); opacity: 0; } to { filter: blur(0); opacity: 1; } }
+@keyframes vt-slide { from { translate: var(--slide-offset); } to { translate: 0; } }
+@keyframes vt-rise { from { translate: 0 var(--rise); } to { translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) {
+    animation-duration: 0s !important; animation-delay: 0s !important;
+  }
+}
+
+/* ---------- Student side: rounder, warmer, more playful ---------- */
+[data-area="student"] {
+  --radius: 1.1rem;
+  --primary: oklch(0.58 0.22 292);
+  --ring: oklch(0.7 0.17 292);
+  --accent: oklch(0.96 0.03 75);
+  --accent-foreground: oklch(0.45 0.13 50);
+  font-family: var(--font-playful), var(--font-sans), sans-serif;
+}
+@keyframes wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
+.animate-wiggle { animation: wiggle 0.6s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .animate-wiggle { animation: none; } }
