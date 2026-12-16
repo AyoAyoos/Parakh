@@ -1,0 +1,9 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env.local
+*.db
+ml-eval/data/
+ml-eval/venv/
+__pycache__/
