@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { Translations } from "../lib/languages";
 
 export const assessments = sqliteTable("assessments", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -12,6 +13,8 @@ export const questions = sqliteTable("questions", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   assessmentId: integer("assessment_id").notNull().references(() => assessments.id, { onDelete: "cascade" }),
   promptText: text("prompt_text").notNull(),
+  /** The same question in other languages; students can switch between them. */
+  translations: text("translations", { mode: "json" }).$type<Translations>(),
   referenceAnswer: text("reference_answer").notNull(),
   rubric: text("rubric").notNull().default(""),
   maxMarks: real("max_marks").notNull(),
@@ -35,7 +38,7 @@ export const submissions = sqliteTable(
     id: integer("id").primaryKey({ autoIncrement: true }),
     questionId: integer("question_id").notNull().references(() => questions.id, { onDelete: "cascade" }),
     studentId: text("student_id").notNull(),
-    language: text("language", { enum: ["hi", "mr"] }).notNull(),
+    language: text("language", { enum: ["hi", "mr", "en"] }).notNull(),
     answerText: text("answer_text").notNull(),
     embedding: text("embedding", { mode: "json" }).$type<number[]>(),
     embeddingProvider: text("embedding_provider"),

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { assessments, questions } from "@/db/schema";
 import { handler, need, str } from "@/lib/api";
+import { LANGS, type Translations } from "@/lib/languages";
 
 export const POST = handler(async (req) => {
   const body = await req.json();
@@ -11,8 +12,17 @@ export const POST = handler(async (req) => {
   const items = (body.questions as Record<string, unknown>[]).map((q) => {
     const maxMarks = Number(q.maxMarks);
     need(maxMarks > 0 && maxMarks <= 100, "Maximum marks must be between 1 and 100");
+    // The question may be written in several languages; at least one is required.
+    const given = (q.translations ?? {}) as Record<string, unknown>;
+    const translations: Translations = {};
+    for (const l of LANGS) {
+      const text = typeof given[l] === "string" ? (given[l] as string).trim() : "";
+      if (text) translations[l] = text.slice(0, 4000);
+    }
+    const first = Object.values(translations)[0] ?? q.promptText;
     return {
-      promptText: str(q.promptText, "Question"),
+      promptText: str(first, "Question"),
+      translations,
       referenceAnswer: str(q.referenceAnswer, "Reference answer"),
       rubric: typeof q.rubric === "string" ? q.rubric.trim().slice(0, 4000) : "",
       maxMarks,

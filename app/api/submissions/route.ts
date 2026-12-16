@@ -2,13 +2,14 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { questions, submissions } from "@/db/schema";
 import { handler, need, str } from "@/lib/api";
+import { isLang } from "@/lib/languages";
 import { ensureEmbeddings, refreshCluster } from "@/lib/pipeline";
 
 export const POST = handler(async (req) => {
   const body = await req.json();
   const studentId = str(body.studentId, "Student ID", 80);
-  const language = body.language as "hi" | "mr";
-  need(language === "hi" || language === "mr", "Choose Hindi or Marathi");
+  const language = body.language;
+  need(isLang(language), "Choose Hindi, Marathi or English");
   need(Array.isArray(body.answers) && body.answers.length, "Write at least one answer");
 
   // Validate everything before writing anything.

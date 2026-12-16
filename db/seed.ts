@@ -1,4 +1,7 @@
-/** Seeds a few ScAA questions with a sample of real student answers (run preprocess.py first). */
+/**
+ * Seeds a few ScAA questions with a sample of real student answers (run preprocess.py first),
+ * then the ready-made multilingual question papers.
+ */
 import { existsSync, readFileSync } from "node:fs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -8,22 +11,23 @@ type Data = {
   responses: { qno: number; language: "hi" | "mr"; studentId: string; text: string }[];
 };
 
-async function main() {
+const TITLE = "ScAA sample: Grade 8 Science";
+
+async function seedSample() {
   const file = "ml-eval/data/scaa.json";
   if (!existsSync(file)) throw new Error(`${file} is missing. Run: ml-eval/venv/Scripts/python ml-eval/preprocess.py`);
   const data: Data = JSON.parse(readFileSync(file, "utf8"));
+  const { eq } = await import("drizzle-orm");
   const { db } = await import("./index");
   const { assessments, questions, submissions } = await import("./schema");
   const { embeddingConfig } = await import("../lib/bharatgen");
   const { runClustering } = await import("../lib/pipeline");
 
-  const title = "ScAA sample: Grade 8 Science";
-  const { eq } = await import("drizzle-orm");
-  if (await db.query.assessments.findFirst({ where: eq(assessments.title, title) })) {
-    console.log("Sample assessment already present; nothing to do.");
+  if (await db.query.assessments.findFirst({ where: eq(assessments.title, TITLE) })) {
+    console.log("Sample assessment already present.");
     return;
   }
-  const [assessment] = await db.insert(assessments).values({ title, subject: "Science" }).returning();
+  const [assessment] = await db.insert(assessments).values({ title: TITLE, subject: "Science" }).returning();
 
   const topics = new Set<string>();
   const picked = data.questions.filter((q) => !topics.has(q.topic) && topics.add(q.topic)).slice(0, 4);
@@ -48,6 +52,12 @@ async function main() {
     const groups = await runClustering(question.id, "agglomerative", embeddingConfig().threshold);
     console.log(`Q${q.qno} (${q.topic}): ${rows.length} answers in ${groups} groups`);
   }
+}
+
+async function main() {
+  await seedSample();
+  const { seedPapers } = await import("./seed-papers");
+  await seedPapers();
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });
