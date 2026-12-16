@@ -1,0 +1,68 @@
+"use client";
+import * as d3 from "d3";
+import { useState } from "react";
+import { MATCH, type MatchKind } from "@/components/site/match";
+import { cn } from "@/lib/utils";
+
+export type PlotPoint = {
+  id: number; x: number; y: number; kind: MatchKind; groupId: number | null;
+  groupName: string; language: "hi" | "mr"; text: string;
+};
+
+const W = 560, H = 340, PAD = 18;
+const circle = d3.symbol(d3.symbolCircle, 90)()!;
+const triangle = d3.symbol(d3.symbolTriangle, 100)()!;
+
+/** 2D map of answers. Colour = how close the group is to the reference; shape = language. */
+export function ClusterPlot({ points, highlight, onHighlight, onPick }: {
+  points: PlotPoint[]; highlight: number | null;
+  onHighlight: (groupId: number | null) => void; onPick: (groupId: number) => void;
+}) {
+  const [hover, setHover] = useState<PlotPoint | null>(null);
+  const x = d3.scaleLinear(d3.extent(points, (p) => p.x) as [number, number], [PAD, W - PAD]);
+  const y = d3.scaleLinear(d3.extent(points, (p) => p.y) as [number, number], [H - PAD, PAD]);
+  const px = (p: PlotPoint) => (Number.isFinite(x(p.x)) ? x(p.x) : W / 2);
+  const py = (p: PlotPoint) => (Number.isFinite(y(p.y)) ? y(p.y) : H / 2);
+
+  return (
+    <div className="relative" onPointerLeave={() => { setHover(null); onHighlight(null); }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Map of answers: closer points are more similar">
+        <rect width={W} height={H} rx={12} className="fill-muted/40" />
+        {points.map((p) => {
+          const dim = highlight !== null && p.groupId !== highlight;
+          return (
+            <g
+              key={p.id}
+              transform={`translate(${px(p).toFixed(1)},${py(p).toFixed(1)})`}
+              className="cursor-pointer"
+              onPointerEnter={() => { setHover(p); onHighlight(p.groupId); }}
+              onClick={() => p.groupId !== null && onPick(p.groupId)}
+            >
+              <circle r={12} fill="transparent" />
+              <path
+                d={p.language === "hi" ? circle : triangle}
+                fill={MATCH[p.kind].color}
+                stroke="var(--background)"
+                strokeWidth={1.5}
+                className={cn("transition-opacity", dim ? "opacity-15" : "opacity-90")}
+              />
+            </g>
+          );
+        })}
+      </svg>
+      {hover && (
+        <div
+          className="pointer-events-none absolute z-10 w-64 -translate-x-1/2 -translate-y-full rounded-lg border bg-popover p-2 text-xs shadow-md"
+          style={{ left: `${(px(hover) / W) * 100}%`, top: `calc(${(py(hover) / H) * 100}% - 10px)` }}
+        >
+          <p className="flex items-center gap-1.5 font-medium">
+            <span className="size-2 rounded-full" style={{ background: MATCH[hover.kind].color }} />
+            {hover.groupName} · {MATCH[hover.kind].title}
+          </p>
+          <p lang={hover.language} className="mt-1 line-clamp-3 text-sm">{hover.text}</p>
+          <p className="mt-1 text-muted-foreground">{hover.language === "hi" ? "Hindi" : "Marathi"} · click to open group</p>
+        </div>
+      )}
+    </div>
+  );
+}
