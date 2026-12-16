@@ -9,7 +9,7 @@ export function QuestionTabs({ current, items }: {
   const router = useRouter();
   return (
     <Tabs value={String(current)} onValueChange={(v) => router.push(`?q=${v}`, { scroll: false })}>
-      <TabsList className="h-auto flex-wrap">
+      <TabsList className="h-auto flex-wrap" data-tour="question-tabs">
         {items.map((q, i) => (
           <TabsTrigger key={q.id} value={String(q.id)} className="gap-1.5">
             Q{i + 1}

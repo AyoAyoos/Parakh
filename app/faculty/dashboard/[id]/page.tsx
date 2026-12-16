@@ -2,6 +2,7 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageTransition, SwapTransition } from "@/components/site/page-transition";
 import { Button } from "@/components/ui/button";
 import { db } from "@/db";
 import { assessments, clusters, questions, submissions } from "@/db/schema";
@@ -35,30 +36,37 @@ export default async function Page({ params, searchParams }: {
   const point = new Map(plotted.map((r, i) => [r.id, xy[i]]));
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Button asChild variant="ghost" className="self-start">
-          <Link href="/faculty"><ArrowLeftIcon data-icon="inline-start" />Teacher desk</Link>
-        </Button>
-        <h1 className="text-3xl font-bold tracking-tight">{assessment.title}</h1>
-        <QuestionTabs
-          current={question.id}
-          items={qs.map((q) => {
-            const mine = counts.filter((c) => c.questionId === q.id);
-            return { id: q.id, answers: mine.length, graded: mine.filter((c) => c.verified).length };
-          })}
-        />
+    <PageTransition>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <Button asChild variant="ghost" className="self-start">
+            <Link href="/faculty" transitionTypes={["nav-back"]}><ArrowLeftIcon data-icon="inline-start" />Teacher desk</Link>
+          </Button>
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{assessment.subject} · {qs.length} questions</p>
+            <h1 className="text-3xl font-bold tracking-tight">{assessment.title}</h1>
+          </div>
+          <QuestionTabs
+            current={question.id}
+            items={qs.map((q) => {
+              const mine = counts.filter((c) => c.questionId === q.id);
+              return { id: q.id, answers: mine.length, graded: mine.filter((c) => c.verified).length };
+            })}
+          />
+        </div>
+        <SwapTransition id={question.id}>
+          <Dashboard
+            key={question.id}
+            defaultThreshold={threshold}
+            question={{ id: question.id, prompt: question.promptText, translations: question.translations ?? {}, reference: question.referenceAnswer, rubric: question.rubric, maxMarks: question.maxMarks }}
+            groups={groups.map((g) => ({ id: g.id, label: g.clusterLabel, isNoise: g.isNoise, representativeId: g.representativeSubmissionId, suggestedMarks: g.suggestedMarks }))}
+            answers={rows.map((r) => ({
+              id: r.id, studentId: r.studentId, language: r.language, text: r.answerText, similarity: r.similarityScore,
+              clusterId: r.clusterId, marks: r.assignedMarks, verified: r.teacherVerified, override: r.isOverride, point: point.get(r.id) ?? null,
+            }))}
+          />
+        </SwapTransition>
       </div>
-      <Dashboard
-        key={question.id}
-        defaultThreshold={threshold}
-        question={{ id: question.id, prompt: question.promptText, reference: question.referenceAnswer, rubric: question.rubric, maxMarks: question.maxMarks }}
-        groups={groups.map((g) => ({ id: g.id, label: g.clusterLabel, isNoise: g.isNoise, representativeId: g.representativeSubmissionId, suggestedMarks: g.suggestedMarks }))}
-        answers={rows.map((r) => ({
-          id: r.id, studentId: r.studentId, language: r.language, text: r.answerText, similarity: r.similarityScore,
-          clusterId: r.clusterId, marks: r.assignedMarks, verified: r.teacherVerified, override: r.isOverride, point: point.get(r.id) ?? null,
-        }))}
-      />
-    </div>
+    </PageTransition>
   );
 }

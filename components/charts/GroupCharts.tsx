@@ -14,6 +14,7 @@ export function MatchLegend({ kinds }: { kinds: MatchKind[] }) {
       ))}
       <li className="flex items-center gap-1.5">● Hindi</li>
       <li className="flex items-center gap-1.5">▲ Marathi</li>
+      <li className="flex items-center gap-1.5">■ English</li>
     </ul>
   );
 }
@@ -22,7 +23,7 @@ const sizeConfig = { answers: { label: "Answers" } } satisfies ChartConfig;
 
 /** Biggest groups first: a big orange bar is a misconception many students share. */
 export function GroupSizeChart({ data }: {
-  data: { name: string; answers: number; kind: MatchKind; hindi: number; marathi: number }[];
+  data: { name: string; answers: number; kind: MatchKind; languages: string }[];
 }) {
   const rows = data.map((d) => ({ ...d, fill: MATCH[d.kind].color }));
   return (
@@ -42,7 +43,7 @@ export function GroupSizeChart({ data }: {
               }}
               formatter={(_, __, item) => {
                 const d = item.payload as (typeof rows)[number];
-                return <span>{d.answers} answers ({d.hindi} Hindi, {d.marathi} Marathi)</span>;
+                return <span>{d.answers} answers ({d.languages})</span>;
               }}
             />
           }

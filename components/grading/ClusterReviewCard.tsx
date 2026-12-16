@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { LANG_INFO, languageSummary, type Lang } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 
 export type Action =
@@ -20,7 +21,7 @@ export type Action =
   | { action: "gradeOne"; submissionId: number; marks: string }
   | { action: "move"; submissionId: number; clusterId: number };
 
-const lang = (l: "hi" | "mr") => (l === "hi" ? "Hindi" : "Marathi");
+const lang = (l: Lang) => LANG_INFO[l].name;
 
 export function ClusterReviewCard({ group, kind, name, members, maxMarks, targets, busy, active, onHover, onAction }: {
   group: Group; kind: MatchKind; name: string; members: Answer[]; maxMarks: number;
@@ -35,7 +36,6 @@ export function ClusterReviewCard({ group, kind, name, members, maxMarks, target
   const quick = Number.isInteger(maxMarks) && maxMarks <= 10;
   const done = marked.length === members.length;
   const meta = MATCH[kind];
-  const hindi = members.filter((m) => m.language === "hi").length;
 
   return (
     <Card
@@ -54,7 +54,7 @@ export function ClusterReviewCard({ group, kind, name, members, maxMarks, target
           </Badge>
         </CardTitle>
         <CardDescription>
-          {members.length} answer{members.length === 1 ? "" : "s"} · {hindi} Hindi · {members.length - hindi} Marathi. {meta.help}
+          {members.length} answer{members.length === 1 ? "" : "s"} · {languageSummary(members)}. {meta.help}
         </CardDescription>
         <CardAction>
           {done ? (

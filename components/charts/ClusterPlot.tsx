@@ -2,16 +2,19 @@
 import * as d3 from "d3";
 import { useState } from "react";
 import { MATCH, type MatchKind } from "@/components/site/match";
+import { LANG_INFO, type Lang } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 
 export type PlotPoint = {
   id: number; x: number; y: number; kind: MatchKind; groupId: number | null;
-  groupName: string; language: "hi" | "mr"; text: string;
+  groupName: string; language: Lang; text: string;
 };
 
 const W = 560, H = 340, PAD = 18;
 const circle = d3.symbol(d3.symbolCircle, 90)()!;
 const triangle = d3.symbol(d3.symbolTriangle, 100)()!;
+const square = d3.symbol(d3.symbolSquare, 80)()!;
+const SHAPE: Record<Lang, string> = { hi: circle, mr: triangle, en: square };
 
 /** 2D map of answers. Colour = how close the group is to the reference; shape = language. */
 export function ClusterPlot({ points, highlight, onHighlight, onPick }: {
@@ -40,7 +43,7 @@ export function ClusterPlot({ points, highlight, onHighlight, onPick }: {
             >
               <circle r={12} fill="transparent" />
               <path
-                d={p.language === "hi" ? circle : triangle}
+                d={SHAPE[p.language]}
                 fill={MATCH[p.kind].color}
                 stroke="var(--background)"
                 strokeWidth={1.5}
@@ -60,7 +63,7 @@ export function ClusterPlot({ points, highlight, onHighlight, onPick }: {
             {hover.groupName} · {MATCH[hover.kind].title}
           </p>
           <p lang={hover.language} className="mt-1 line-clamp-3 text-sm">{hover.text}</p>
-          <p className="mt-1 text-muted-foreground">{hover.language === "hi" ? "Hindi" : "Marathi"} · click to open group</p>
+          <p className="mt-1 text-muted-foreground">{LANG_INFO[hover.language].name} · click to open group</p>
         </div>
       )}
     </div>

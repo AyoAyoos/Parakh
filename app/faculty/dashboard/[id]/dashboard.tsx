@@ -11,7 +11,7 @@ import CountUp from "@/components/reactbits/CountUp";
 import { kindOf, type MatchKind } from "@/components/site/match";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
@@ -19,9 +19,23 @@ import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { PageTour } from "@/components/tour/tour";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LANG_INFO, LANGS, languageSummary, type Lang } from "@/lib/languages";
 import type { Answer, Group, Question } from "./types";
 
 type Filter = "todo" | "done" | "all";
+
+const TOUR = [
+  { title: "Marking a question", body: "Parakh has sorted the answers to this question into groups of similar answers. You read one typical answer per group and give the whole group its marks." },
+  { target: "question-tabs", title: "One question at a time", body: "Switch questions here. The numbers show how many answers you have marked out of how many came in." },
+  { target: "question", title: "The question and your model answer", body: "Switch the language to see the question the way students read it." },
+  { target: "next-step", title: "What to do next", body: "This box always tells you the next step, so you never have to guess." },
+  { target: "stats", title: "Less reading", body: "“Answers you need to read” is how many you read thanks to grouping, compared with every single answer." },
+  { target: "group-btn", title: "Group the answers", body: "Click this after new answers come in. Marks you have already given are always kept. Open “Grouping settings” to make groups bigger or tighter." },
+  { target: "map", title: "The answer map", body: "Each dot is a student. Answers close together mean similar things. Colour shows how close they are to your model answer; shape shows the language. Click a dot to jump to its group." },
+  { target: "groups", title: "Mark each group", body: "Read the typical answer, pick the marks, and apply them to the whole group. Open “Check all answers” to change one student's mark or move an answer that does not fit." },
+];
 
 function Stat({ label, value, hint, children }: { label: string; value: number; hint: string; children?: React.ReactNode }) {
   return (
@@ -42,6 +56,8 @@ export function Dashboard({ question, groups, answers, defaultThreshold }: {
   question: Question; groups: Group[]; answers: Answer[]; defaultThreshold: number;
 }) {
   const router = useRouter();
+  const available = LANGS.filter((l) => question.translations[l]?.trim());
+  const [shownLang, setShownLang] = useState<Lang | null>(available[0] ?? null);
   const [method, setMethod] = useState("agglomerative");
   const [strictness, setStrictness] = useState(Math.round((1 - defaultThreshold) * 100));
   const [busy, setBusy] = useState(false);
@@ -71,7 +87,6 @@ export function Dashboard({ question, groups, answers, defaultThreshold }: {
   const graded = answers.filter((a) => a.verified).length;
   const ungrouped = answers.filter((a) => a.clusterId === null).length;
   const toRead = ordered.reduce((s, g) => s + (g.isNoise ? membersOf(g.id).length : 1), 0) + ungrouped;
-  const hindi = answers.filter((a) => a.language === "hi").length;
   const left = ordered.filter((g) => !isDone(g)).length;
   const shown = ordered.filter((g) => filter === "all" || (filter === "done") === isDone(g));
   const usedKinds = [...new Set(kinds.values())];
@@ -96,10 +111,22 @@ export function Dashboard({ question, groups, answers, defaultThreshold }: {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
+      <PageTour id="dashboard" steps={TOUR} />
+      <Card data-tour="question">
         <CardHeader>
           <CardDescription>Question</CardDescription>
-          <CardTitle className="text-xl leading-relaxed">{question.prompt}</CardTitle>
+          <CardTitle className="text-xl leading-relaxed" lang={shownLang ?? undefined}>
+            {(shownLang && question.translations[shownLang]) || question.prompt}
+          </CardTitle>
+          {available.length > 1 && (
+            <CardAction>
+              <Tabs value={shownLang ?? undefined} onValueChange={(v) => setShownLang(v as Lang)}>
+                <TabsList aria-label="Show the question in">
+                  {available.map((l) => <TabsTrigger key={l} value={l} lang={l}>{LANG_INFO[l].native}</TabsTrigger>)}
+                </TabsList>
+              </Tabs>
+            </CardAction>
+          )}
         </CardHeader>
         <CardContent className="grid gap-3 text-sm sm:grid-cols-[1fr_auto]">
           <div className="flex flex-col gap-1">
@@ -110,14 +137,14 @@ export function Dashboard({ question, groups, answers, defaultThreshold }: {
         </CardContent>
       </Card>
 
-      <Alert>
+      <Alert data-tour="next-step">
         {left === 0 && groups.length && !ungrouped ? <CircleCheckIcon /> : <Layers3Icon />}
         <AlertTitle>{next.title}</AlertTitle>
         <AlertDescription>{next.text}</AlertDescription>
       </Alert>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Student answers" value={answers.length} hint={`${hindi} in Hindi · ${answers.length - hindi} in Marathi`} />
+      <div className="grid gap-4 sm:grid-cols-3" data-tour="stats">
+        <Stat label="Student answers" value={answers.length} hint={languageSummary(answers)} />
         <Stat label="Answers you need to read" value={groups.length ? toRead : answers.length} hint={groups.length ? `instead of all ${answers.length}, thanks to grouping` : "Group the answers to read fewer"} />
         <Stat label="Answers marked" value={graded} hint={`of ${answers.length}`}>
           <Progress value={answers.length ? (graded / answers.length) * 100 : 0} aria-label="Marking progress" />
@@ -127,7 +154,7 @@ export function Dashboard({ question, groups, answers, defaultThreshold }: {
       <Card>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <Button size="lg" disabled={working || !answers.length} onClick={regroup}>
+            <Button size="lg" disabled={working || !answers.length} onClick={regroup} data-tour="group-btn">
               {working ? <Spinner data-icon="inline-start" /> : <Layers3Icon data-icon="inline-start" />}
               {working ? "Working…" : groups.length ? "Group answers again" : "Group answers"}
             </Button>
@@ -163,7 +190,7 @@ export function Dashboard({ question, groups, answers, defaultThreshold }: {
       {groups.length > 0 && (
         <>
           <div className="grid gap-4 lg:grid-cols-5">
-            <Card className="lg:col-span-3">
+            <Card className="lg:col-span-3" data-tour="map">
               <CardHeader>
                 <CardTitle>Answer map</CardTitle>
                 <CardDescription>Each mark is one student. Similar answers sit close together. Click one to jump to its group.</CardDescription>
@@ -187,8 +214,7 @@ export function Dashboard({ question, groups, answers, defaultThreshold }: {
               <CardContent>
                 <GroupSizeChart data={ordered.filter((g) => !g.isNoise).slice(0, 8).map((g, i) => {
                   const m = membersOf(g.id);
-                  const hi = m.filter((a) => a.language === "hi").length;
-                  return { name: `G${i + 1}`, answers: m.length, kind: kinds.get(g.id)!, hindi: hi, marathi: m.length - hi };
+                  return { name: `G${i + 1}`, answers: m.length, kind: kinds.get(g.id)!, languages: languageSummary(m) };
                 })} />
               </CardContent>
             </Card>
@@ -205,7 +231,7 @@ export function Dashboard({ question, groups, answers, defaultThreshold }: {
             </Card>
           )}
 
-          <section aria-labelledby="groups-heading" className="flex flex-col gap-4">
+          <section aria-labelledby="groups-heading" className="flex flex-col gap-4" data-tour="groups">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="groups-heading" className="text-xl font-semibold">Answer groups</h2>
               <ToggleGroup type="single" variant="outline" aria-label="Show groups" value={filter} onValueChange={(v) => v && setFilter(v as Filter)}>
