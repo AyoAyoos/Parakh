@@ -23,7 +23,7 @@
     ],
     "paths": {
       "@/*": [
-        "./*"
+        "./src/*"
       ]
     },
     "allowJs": true
@@ -37,6 +37,7 @@
   ],
   "exclude": [
     "node_modules",
-    "ml-eval"
+    "ml-eval",
+    "evaluation/data"
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "question": "Can sound travel through a vacuum?",
+  "model": "param2-embedding",
+  "dimensions": 2048,
+  "status": 200,
+  "elapsedMs": 399,
+  "referenceIndex": 0,
+  "responses": [
+    {
+      "language": "en",
+      "text": "Sound cannot travel through an airless vacuum.",
+      "referenceCosine": 1
+    },
+    {
+      "language": "hi",
+      "text": "ध्वनि निर्वात में नहीं फैल सकती।",
+      "referenceCosine": 0.91518
+    },
+    {
+      "language": "mr",
+      "text": "ध्वनी निर्वातातून प्रवास करू शकत नाही.",
+      "referenceCosine": 0.914118
+    }
+  ],
+  "distance": 0.15,
+  "agglomerative": [
+    0,
+    0,
+    0
+  ],
+  "dbscan": [
+    0,
+    0,
+    0
+  ],
+  "representativeIndex": 1
+}

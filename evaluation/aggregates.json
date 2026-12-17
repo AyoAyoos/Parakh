@@ -1,0 +1,252 @@
+{
+  "original": 12943,
+  "retained": 12940,
+  "topics": 8,
+  "questions": 32,
+  "development": 146,
+  "test": 129,
+  "vectors": 303,
+  "dimensions": 2048,
+  "methods": {
+    "keyword": {
+      "cut": 0.0,
+      "overall": {
+        "n": 129,
+        "correct": 53,
+        "precision": 0.4108527131782946,
+        "recall": 1.0,
+        "f1": 0.5824175824175825,
+        "balanced_accuracy": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          0,
+          76,
+          0,
+          53
+        ]
+      },
+      "hi": {
+        "n": 70,
+        "correct": 31,
+        "precision": 0.44285714285714284,
+        "recall": 1.0,
+        "f1": 0.6138613861386139,
+        "balanced_accuracy": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          0,
+          39,
+          0,
+          31
+        ]
+      },
+      "mr": {
+        "n": 59,
+        "correct": 22,
+        "precision": 0.3728813559322034,
+        "recall": 1.0,
+        "f1": 0.5432098765432098,
+        "balanced_accuracy": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          0,
+          37,
+          0,
+          22
+        ]
+      },
+      "mr_to_hi": {
+        "queries": 22,
+        "ties": 21,
+        "same_question_at_1": 0.0
+      },
+      "hi_to_mr": {
+        "queries": 31,
+        "ties": 30,
+        "same_question_at_1": 0.0
+      }
+    },
+    "tfidf": {
+      "cut": 0.15999999999999992,
+      "overall": {
+        "n": 129,
+        "correct": 53,
+        "precision": 0.7619047619047619,
+        "recall": 0.6037735849056604,
+        "f1": 0.6736842105263158,
+        "balanced_accuracy": 0.7360973187686197,
+        "confusion_tn_fp_fn_tp": [
+          66,
+          10,
+          21,
+          32
+        ]
+      },
+      "hi": {
+        "n": 70,
+        "correct": 31,
+        "precision": 0.7407407407407407,
+        "recall": 0.6451612903225806,
+        "f1": 0.6896551724137931,
+        "balanced_accuracy": 0.7328370554177006,
+        "confusion_tn_fp_fn_tp": [
+          32,
+          7,
+          11,
+          20
+        ]
+      },
+      "mr": {
+        "n": 59,
+        "correct": 22,
+        "precision": 0.8,
+        "recall": 0.5454545454545454,
+        "f1": 0.6486486486486487,
+        "balanced_accuracy": 0.7321867321867321,
+        "confusion_tn_fp_fn_tp": [
+          34,
+          3,
+          10,
+          12
+        ]
+      },
+      "mr_to_hi": {
+        "queries": 22,
+        "ties": 0,
+        "same_question_at_1": 0.4090909090909091
+      },
+      "hi_to_mr": {
+        "queries": 31,
+        "ties": 1,
+        "same_question_at_1": 0.41935483870967744
+      }
+    },
+    "param2": {
+      "cut": 0.6799999999999999,
+      "overall": {
+        "n": 129,
+        "correct": 53,
+        "precision": 0.7619047619047619,
+        "recall": 0.9056603773584906,
+        "f1": 0.8275862068965517,
+        "balanced_accuracy": 0.8541459781529295,
+        "confusion_tn_fp_fn_tp": [
+          61,
+          15,
+          5,
+          48
+        ]
+      },
+      "hi": {
+        "n": 70,
+        "correct": 31,
+        "precision": 0.7567567567567568,
+        "recall": 0.9032258064516129,
+        "f1": 0.8235294117647058,
+        "balanced_accuracy": 0.8362282878411911,
+        "confusion_tn_fp_fn_tp": [
+          30,
+          9,
+          3,
+          28
+        ]
+      },
+      "mr": {
+        "n": 59,
+        "correct": 22,
+        "precision": 0.7692307692307693,
+        "recall": 0.9090909090909091,
+        "f1": 0.8333333333333334,
+        "balanced_accuracy": 0.8734643734643734,
+        "confusion_tn_fp_fn_tp": [
+          31,
+          6,
+          2,
+          20
+        ]
+      },
+      "mr_to_hi": {
+        "queries": 22,
+        "ties": 0,
+        "same_question_at_1": 0.7272727272727273
+      },
+      "hi_to_mr": {
+        "queries": 31,
+        "ties": 0,
+        "same_question_at_1": 0.7741935483870968
+      }
+    }
+  },
+  "clusters": [
+    {
+      "distance": 0.15,
+      "groups": 100,
+      "singletons": 88,
+      "noise": 0,
+      "coverage": 1.0,
+      "purity": 0.9534883720930233,
+      "mixed_groups": 6,
+      "mixed_answer_rate": 0.17054263565891473,
+      "bilingual_groups": 7,
+      "mean_pairwise_cosine": 0.9100076811763078,
+      "cross_language_pair_rate": 0.46774193548387094,
+      "cross_language_pair_rate_if_shuffled_within_question": 0.523637453129114,
+      "representative_tasks": 100,
+      "potential_consolidation": 0.22480620155038755,
+      "tasks_if_all_mixed_groups_reviewed_individually": 116,
+      "minPts": 0
+    },
+    {
+      "distance": 0.3,
+      "groups": 69,
+      "singletons": 49,
+      "noise": 0,
+      "coverage": 1.0,
+      "purity": 0.8914728682170543,
+      "mixed_groups": 11,
+      "mixed_answer_rate": 0.3953488372093023,
+      "bilingual_groups": 10,
+      "mean_pairwise_cosine": 0.816197703696524,
+      "cross_language_pair_rate": 0.4607329842931937,
+      "cross_language_pair_rate_if_shuffled_within_question": 0.5254086042587169,
+      "representative_tasks": 69,
+      "potential_consolidation": 0.4651162790697675,
+      "tasks_if_all_mixed_groups_reviewed_individually": 109,
+      "minPts": 0
+    },
+    {
+      "distance": 0.15,
+      "groups": 7,
+      "singletons": 0,
+      "noise": 91,
+      "coverage": 0.29457364341085274,
+      "purity": 0.868421052631579,
+      "mixed_groups": 4,
+      "mixed_answer_rate": 0.1937984496124031,
+      "bilingual_groups": 5,
+      "mean_pairwise_cosine": 0.8515629770421249,
+      "cross_language_pair_rate": 0.5132743362831859,
+      "cross_language_pair_rate_if_shuffled_within_question": 0.5249071442665788,
+      "representative_tasks": 98,
+      "potential_consolidation": 0.24031007751937983,
+      "tasks_if_all_mixed_groups_reviewed_individually": 119,
+      "minPts": 3
+    },
+    {
+      "distance": 0.3,
+      "groups": 9,
+      "singletons": 0,
+      "noise": 39,
+      "coverage": 0.6976744186046512,
+      "purity": 0.6444444444444445,
+      "mixed_groups": 8,
+      "mixed_answer_rate": 0.6666666666666666,
+      "bilingual_groups": 8,
+      "mean_pairwise_cosine": 0.7047546324357912,
+      "cross_language_pair_rate": 0.5087378640776699,
+      "cross_language_pair_rate_if_shuffled_within_question": 0.5255439186441021,
+      "representative_tasks": 48,
+      "potential_consolidation": 0.627906976744186,
+      "tasks_if_all_mixed_groups_reviewed_individually": 126,
+      "minPts": 3
+    }
+  ],
+  "devMixed": 0.14383561643835616
+}

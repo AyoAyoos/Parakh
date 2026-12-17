@@ -5,6 +5,6 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 export default defineConfig({
   dialect: "sqlite",
-  schema: "./db/schema.ts",
+  schema: "./src/db/schema.ts",
   dbCredentials: { url: process.env.DATABASE_URL || "file:./local.db" },
 });
