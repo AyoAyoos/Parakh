@@ -16,6 +16,7 @@ next-env.d.ts
 evaluation/data/
 ml-eval/data/
 ml-eval/venv/
+embed-server/models/
 .venv/
 __pycache__/
 .DS_Store

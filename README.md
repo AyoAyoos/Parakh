@@ -29,6 +29,18 @@ For hosted grouping, set `BHARATGEN_API_URL` to `https://api-3cf4b59f.bharatgen.
 
 Run `npm test`, `npx tsc --noEmit --incremental false` and `npm run build` to verify the application.
 
+## Deploy on Vercel
+
+Vercel does not keep local files, so the hosted app needs a hosted SQLite database such as [Turso](https://turso.tech). Create one in AWS Mumbai (`aws-ap-south-1`) to match the function region in [vercel.json](vercel.json). Put `DATABASE_URL` and `DATABASE_AUTH_TOKEN` in the ignored `.env.turso`, then create the tables:
+
+```sh
+node --env-file=.env.turso node_modules/drizzle-kit/bin.cjs push
+```
+
+To start with the contents of `local.db`, also run `node --env-file=.env.turso --import tsx src/db/copy-local.ts`. It replaces student IDs and stops if the hosted database already has tests.
+
+Import the GitHub repository in Vercel, choose Node.js 22.x and set `DATABASE_URL`, `DATABASE_AUTH_TOKEN` and, for hosted grouping, the three `BHARATGEN_` values. Regroup each question after changing the embedding settings. The hosted app has no login: read the limits below before sharing its link.
+
 ## How grouping works
 
 Teachers supply the question versions and a reference answer. Parakh compares responses within each question by cosine distance. We chose a provisional starting distance of 0.15 for hosted agglomerative clustering with average linkage using development data. This corresponds to pairwise similarity 0.85. Because merges use averages, individual pairs can fall below that similarity.
@@ -79,10 +91,10 @@ These are similarity scores. The example has no independent correctness labels. 
 
 A negation, wrong number or incomplete explanation can leave an answer close to the reference. Teachers must check the text. Parakh accepts text and dictation only. It cannot digitize handwritten papers. We have not validated it for high-stakes grading.
 
-Keep this prototype on loopback. Teacher routes lack authorization and the API lacks quota controls. A public service needs authentication, assessment ownership checks, request and rate limits, protected persistent storage and a data retention policy. Never expose a research database through a public demo.
+Treat any hosted copy as a short-lived demo. Teacher routes lack authorization and the API lacks quota controls, so anyone with the link can change marks, delete tests and use the BharatGen quota. Use fictitious student IDs. A public service needs authentication, assessment ownership checks, request and rate limits, protected persistent storage and a data retention policy. The hackathon demo database holds a small ScAA sample with replaced student IDs.
 
 ## Credits and licensing
 
 Parakh team and [repository contributors](https://github.com/AyoAyoos/Parakh/graphs/contributors), including Ayush (@AyoAyoos). BharatGen provided Param 2 Embedding and event access. The app uses Next.js, React, Drizzle, libSQL, Tailwind CSS, [shadcn/ui](src/components/ui/LICENSE.txt), Radix, [React Bits](src/components/reactbits/LICENSE.txt), Lucide, Hugeicons, Recharts and D3. See [package.json](package.json) for dependencies. The repository declares no project software license.
 
-Pratham Education Foundation published [ScAA](https://github.com/PrathamOrg/ScAA-Dataset). Dolly Agarwal, Somya Gupta and Nishant Baghel describe it in their [ICON 2020 paper](https://aclanthology.org/2020.icon-main.58/). The dataset carries [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). We keep the workbooks, processed data, overlapping paper templates, vectors and databases private. The dataset owner’s permission for competition use remains unconfirmed.
+Pratham Education Foundation published [ScAA](https://github.com/PrathamOrg/ScAA-Dataset). Dolly Agarwal, Somya Gupta and Nishant Baghel describe it in their [ICON 2020 paper](https://aclanthology.org/2020.icon-main.58/). The dataset carries [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The hackathon demo shows 154 ScAA responses to four questions, with replaced student IDs, and question papers that overlap ScAA prompts. We keep the workbooks, the full processed data and the research vectors private. The dataset owner’s permission for competition use remains unconfirmed.

@@ -86,6 +86,13 @@ export default async function Faculty() {
             })}
           </div>
         )}
+        {all.some((a) => a.title.startsWith("ScAA")) && (
+          <p className="text-xs text-muted-foreground">
+            Sample questions and answers from the{" "}
+            <a className="underline" href="https://github.com/PrathamOrg/ScAA-Dataset">ScAA dataset</a> by Pratham Education Foundation,{" "}
+            <a className="underline" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
+          </p>
+        )}
       </div>
     </PageTransition>
   );

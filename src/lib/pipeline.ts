@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
 import { clusters, questions, submissions } from "../db/schema";
 import { embed, embeddingConfig, validEmbedding } from "./bharatgen";
@@ -116,9 +116,9 @@ export async function runClustering(questionId: number, method: ClusterMethod, t
       const [cluster] = await tx.insert(clusters).values({
         questionId, isNoise, ...groupMetadata(members, isNoise),
       }).returning();
-      for (const member of members) {
-        await tx.update(submissions).set({ clusterId: cluster.id }).where(eq(submissions.id, member.id));
-      }
+      // One update per group: hosted databases limit how long a write transaction may stay open.
+      await tx.update(submissions).set({ clusterId: cluster.id })
+        .where(inArray(submissions.id, members.map((m) => m.id)));
     }
     return groups.size;
   });
